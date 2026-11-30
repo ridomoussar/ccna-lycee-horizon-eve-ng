@@ -21,6 +21,7 @@ La source Mermaid modifiable est [`../images/topologie-lycee-horizon.mmd`](../im
 | VLAN 30 | Élèves | `10.10.30.0/23` | `10.10.30.1` |
 | VLAN 40 | Serveurs | `10.10.40.0/24` | `10.10.40.1` |
 | VLAN 99 | Gestion réseau | `10.10.99.0/24` | `10.10.99.1` |
+| VLAN 999 | Natif | `n/d` | `n/d` |
 | WAN de laboratoire | Bail DHCP de `R1-ISP` vers `R1-LYCEE` | `198.51.100.0/24` | `198.51.100.1` côté ISP |
 | Réseau externe simulé | Destination de test derrière `R1-ISP` | `203.0.113.0/24` | `203.0.113.1` côté ISP |
 

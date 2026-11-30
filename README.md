@@ -60,7 +60,7 @@ Les interfaces et les noms d’images Cisco varient selon l’installation EVE-N
 2. Vérifier le câblage et adapter les interfaces des modèles de configuration.
 3. Configurer les VLAN, les trunks, les passerelles inter-VLAN, le client DHCP WAN et le service DHCP sur `R1-ISP`.
 4. Générer un trafic sortant depuis un client du campus vers le serveur de test pour vérifier les traductions NAT/PAT.
-5. Enregistrer les sorties des tests listés dans [`tests/validation.md`](tests/validation.md), puis ajouter des preuves anonymisées dans `evidence/`.
+5. Enregistrer les sorties des tests listés dans [`tests/validation.md`](tests/validation.md), puis ajouter des preuves anonymisées dans `evidence/` en suivant le [guide des captures et preuves](evidence/README.md).
 
 Les résultats de test n’apparaissent pas comme réussis avant qu’une preuve issue de la maquette soit ajoutée. La topologie Mermaid éditable est dans [`images/topologie-lycee-horizon.mmd`](images/topologie-lycee-horizon.mmd) ; les choix de conception sont détaillés dans [`docs/architecture.md`](docs/architecture.md) et [`docs/decisions.md`](docs/decisions.md).
 

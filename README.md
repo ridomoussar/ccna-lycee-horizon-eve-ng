@@ -23,6 +23,7 @@ Le scénario est fictif. Les adresses utilisées sont des réseaux privés ou de
 | 30 | Élèves | `10.10.30.0/23` | `10.10.30.1` |
 | 40 | Serveurs | `10.10.40.0/24` | `10.10.40.1` |
 | 99 | Gestion réseau | `10.10.99.0/24` | `10.10.99.1` |
+| 999 | Natif | `n/d` | `n/d` |
 | WAN | R1-LYCEE ↔ R1-ISP | `198.51.100.0/24` | Bail DHCP de lab ; R1-ISP : `198.51.100.1` |
 | Réseau de test | R1-ISP ↔ serveur de test | `203.0.113.0/24` | R1-ISP : `203.0.113.1` |
 

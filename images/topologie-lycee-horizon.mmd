@@ -1,0 +1,22 @@
+flowchart TB
+  R1["R1-LYCEE<br/>Inter-VLAN · NAT/PAT · client DHCP WAN"]
+  CORE["SW-CORE-A<br/>Distribution · racine STP visée"]
+  ADM["SW-ADM<br/>Bâtiment administratif"]
+  PED["SW-PED<br/>Bâtiment pédagogique"]
+  ISP["R1-ISP<br/>DHCP WAN · ISP simulé"]
+  EXT["SRV-TEST<br/>203.0.113.10/24"]
+  S1["SRV-PED<br/>10.10.40.10 · VLAN 40"]
+  A1["PC Direction<br/>VLAN 10 · ADMIN"]
+  A2["PC Personnel<br/>VLAN 20 · STAFF"]
+  P1["PC Enseignant<br/>VLAN 20 · STAFF"]
+  P2["PC Élève<br/>VLAN 30 · STUDENTS"]
+  R1 ---|"trunk 802.1Q · VLAN 10,20,30,40,99"| CORE
+  CORE ---|"trunk · VLAN 10,20,30,40,99"| ADM
+  CORE ---|"trunk · VLAN 10,20,30,40,99"| PED
+  R1 ---|"DHCP client · 198.51.100.0/24"| ISP
+  ISP ---|"réseau externe simulé · 203.0.113.0/24"| EXT
+  ADM ---|"access VLAN 10"| A1
+  ADM ---|"access VLAN 20"| A2
+  PED ---|"access VLAN 20"| P1
+  PED ---|"access VLAN 30"| P2
+  CORE ---|"access VLAN 40"| S1

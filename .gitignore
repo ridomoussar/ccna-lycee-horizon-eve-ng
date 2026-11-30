@@ -1,0 +1,32 @@
+# Système et éditeurs
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
+
+# Sauvegardes / temporaires de configurations
+*.bak
+*.backup
+*.tmp
+*.log
+
+# Clés privées — ne jamais versionner
+*.key
+*.pem
+*.p12
+*.pfx
+
+# Fichiers lourds d’émulateurs et images propriétaires
+*.qcow2
+*.vmdk
+*.vdi
+*.iso
+*.img
+*.bin
+*.ova
+*.ovf
+
+# Exports locaux EVE-NG pouvant contenir des configs ou données sensibles
+*.unl
+*.net

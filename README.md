@@ -1,81 +1,70 @@
-# Lycée Horizon — réseau de campus multi-bâtiments
+# Lycée Horizon — lab réseau de campus
 
-**Projet de laboratoire CCNA · EVE-NG · Réseaux d’entreprise**
+**Projet de laboratoire CCNA · EVE-NG · Routage, commutation et sécurité**
 
-Conception d’un réseau pédagogique pour un lycée fictif réparti sur deux bâtiments. La maquette organise les usages par VLAN, prévoit le routage inter-VLAN, l’adressage des postes et une sortie WAN vers un ISP simulé. Elle sert à étudier l’architecture, la configuration et la validation d’un réseau de campus.
+Ce dépôt documente un lab pédagogique **fictif** de réseau de campus. Il présente une topologie EVE-NG, la segmentation VLAN, le routage inter-VLAN, DHCP, NAT/PAT et des contrôles ACL. Il s’agit d’un portfolio technique, pas de l’infrastructure d’un établissement réel ni d’une configuration de production.
 
-> **Statut :** la configuration initiale de la maquette ainsi que l’ajout du NAT sur `R1-LYCEE` et du service DHCP WAN sur `R1-ISP` sont déclarés réalisés. Les tests de connectivité de bout en bout et leurs preuves ne sont pas encore documentés dans ce dépôt. Les fichiers `*.example.cfg` sont des modèles, pas des exports de la maquette.
+> **État des preuves :** l’archive de tests fournie a été examinée et les éléments publiables sont intégrés. Plusieurs vérifications sont réussies, certaines sont partielles ou demandent un diagnostic, et la persistance de la configuration n’est pas prouvée. Voir la [matrice T01–T16](tests/validation.md) et la [synthèse détaillée](tests/results-eve-ng.md). Aucun résultat manquant n’est supposé réussi.
 
-## Architecture
+## Topologie observée
 
-![Topologie logique du lycée Horizon](images/topologie-lycee-horizon.png)
+![Capture de la topologie EVE-NG du lab Lycée Horizon](evidence/01-topologie-eve-ng.png)
 
-Le routeur `R1-LYCEE` assure le routage inter-VLAN par sous-interfaces 802.1Q et réalise le NAT/PAT vers le réseau WAN du lab. Le commutateur cœur relie les commutateurs d’accès des bâtiments administratif et pédagogique. `R1-ISP` fournit une adresse WAN par DHCP et relie le lab à un sous-réseau externe simulé destiné aux tests.
+La capture montre `R-LYCEE`, `R-ISP`, `SW-CORE`, `SW-ADM`, `SW-EDU`, le serveur interne `SVR-EDU` (`10.10.40.10`) et une cible externe simulée (`203.0.113.100`). Les sorties CLI confirment notamment le WAN `198.51.100.2/24` sur `R-LYCEE Ethernet0/1`, avec `R-ISP` à `198.51.100.1`. Les plages `198.51.100.0/24` et `203.0.113.0/24` sont réservées à la documentation (TEST-NET) ; elles ne sont pas des adresses Internet réelles.
 
-Le scénario est fictif. Les adresses utilisées sont des réseaux privés ou des plages réservées à la documentation. Il ne représente pas l’infrastructure d’un établissement réel.
+## Segmentation et adressage observés
 
-### Segmentation et adressage proposé
+| VLAN / réseau | Usage dans le scénario | Sous-réseau | Passerelle / observation |
+|---|---|---|---|
+| 10 | ADMIN | `10.10.10.0/24` | `10.10.10.1` |
+| 20 | STAFF | `10.10.20.0/24` | `10.10.20.1` |
+| 30 | STUDENTS | `10.10.30.0/23` | `10.10.30.1` |
+| 40 | SERVERS | `10.10.40.0/24` | `10.10.40.1`; `SVR-EDU` : `.10` |
+| 99 | MANAGEMENT | `10.10.99.0/24` | `10.10.99.1`; SVI de gestion observés `.2–.4` |
+| 999 | NATIVE | — | Présent sur `SW-CORE`/`SW-ADM`; absent de `show vlan brief` sur `SW-EDU` |
+| WAN | `R-LYCEE` ↔ `R-ISP` | `198.51.100.0/24` | Bail `R-LYCEE` : `.2`; `R-ISP` : `.1` |
+| Externe simulé | `R-ISP` ↔ serveur | `203.0.113.0/24` | `R-ISP` : `.1`; serveur : `.100` |
 
-| VLAN | Usage | Sous-réseau | Passerelle prévue |
-|---:|---|---|---|
-| 10 | Administration | `10.10.10.0/24` | `10.10.10.1` |
-| 20 | Personnel | `10.10.20.0/24` | `10.10.20.1` |
-| 30 | Élèves | `10.10.30.0/23` | `10.10.30.1` |
-| 40 | Serveurs | `10.10.40.0/24` | `10.10.40.1` |
-| 99 | Gestion réseau | `10.10.99.0/24` | `10.10.99.1` |
-| 999 | Natif | `n/d` | `n/d` |
-| WAN | R1-LYCEE ↔ R1-ISP | `198.51.100.0/24` | Bail DHCP de lab ; R1-ISP : `198.51.100.1` |
-| Réseau de test | R1-ISP ↔ serveur de test | `203.0.113.0/24` | R1-ISP : `203.0.113.1` |
+Le VLAN 999 manquant sur `SW-EDU` et l’état STP du trunk `Et0/3` font partie des points à résoudre, pas des résultats positifs.
 
-Ces préfixes décrivent le scénario et les exemples fournis. Ils doivent être ajustés si la maquette EVE-NG exécutée utilise un plan différent. Le pool DHCP de l’ISP exclut les adresses `198.51.100.1` à `198.51.100.20` ; l’adresse WAN exacte obtenue par `R1-LYCEE` reste à relever.
+## Résumé des validations
 
-## Objectifs techniques
+- **Réussis dans le périmètre testé :** pings vers passerelles VLAN 10/20/30 ; ping entre deux clients VLAN 30 ; baux DHCP LAN VLAN 10/20/30 et bail DHCP WAN ; présence de la route par défaut ; traductions et compteurs NAT ; ping ICMP vers `203.0.113.100`.
+- **Partiels :** inventaire des interfaces/VLAN/trunks ; deux seuls flux inter-VLAN testés ; trafic retour étayé par ping et table NAT mais sans capture indépendante ; ACL testée sur deux destinations seulement. La règle `permit ... any` de `STUDENTS-IN` peut laisser passer les élèves vers VLAN 20, qui n’a pas été testé.
+- **À diagnostiquer :** aucun VLAN en forwarding STP sur `SW-EDU Et0/3` ; VLAN 40/99/999 absents de la sortie `show vlan brief` de `SW-EDU`.
+- **Non prouvé :** sauvegarde persistante ; le fichier source était une `running-config`, pas une preuve `startup-config` ou une sauvegarde EVE-NG.
 
-- Segmenter le campus en VLAN Administration, Personnel, Élèves, Serveurs et Gestion.
-- Transporter les VLAN sur les trunks 802.1Q entre le routeur et les commutateurs.
-- Fournir le routage inter-VLAN par router-on-a-stick.
-- Obtenir dynamiquement une adresse WAN auprès du serveur DHCP de `R1-ISP`.
-- Traduire les adresses sources du campus avec NAT/PAT vers le réseau WAN de laboratoire.
-- Définir et vérifier les règles de filtrage entre VLAN avant de les présenter comme actives.
-- Tester les chemins autorisés, l’adressage DHCP, la route par défaut et les traductions NAT.
+La synthèse n’affirme pas que tous les VLAN ou services sont validés. Les preuves texte sont listées dans [`evidence/`](evidence/README.md) et les résultats complets dans [`tests/results-eve-ng.md`](tests/results-eve-ng.md).
 
-Le DHCP destiné aux postes du LAN est un point distinct du DHCP WAN. Son emplacement et son état doivent être précisés après inspection de la maquette.
+## Équipements du lab
 
-## Équipements logiques
-
-| Nœud | Rôle |
+| Équipement | Fonction attestée / rôle dans le schéma |
 |---|---|
-| `R1-LYCEE` | Passerelles inter-VLAN, NAT/PAT, client DHCP côté WAN |
-| `R1-ISP` | ISP simulé, serveur DHCP WAN, routage vers le réseau de test |
-| `SW-CORE-A` | Distribution du campus et liens trunks |
-| `SW-ADM` | Accès au bâtiment administratif |
-| `SW-PED` | Accès au bâtiment pédagogique |
-| VPCS / serveur de test | Clients et destination de test dans EVE-NG |
+| `R-LYCEE` | Sous-interfaces 802.1Q, DHCP LAN, client DHCP WAN, NAT/PAT et ACL étudiants |
+| `R-ISP` | Bail DHCP WAN et routage vers le réseau externe simulé |
+| `SW-CORE` | Commutation de distribution et trunks |
+| `SW-ADM` | Accès bâtiment administratif |
+| `SW-EDU` | Accès bâtiment pédagogique ; trunk `Et0/3` à diagnostiquer côté STP |
+| `SVR-EDU` | Serveur interne `10.10.40.10` |
+| Remote server | Cible ICMP de lab `203.0.113.100` |
 
-Les interfaces et les noms d’images Cisco varient selon l’installation EVE-NG ; les numéros de ports exacts ne sont donc pas présentés comme vérifiés.
-
-## Reproduire et valider le lab
-
-1. Recréer les nœuds et les liaisons représentés dans EVE-NG avec des images auxquelles tu as légalement accès.
-2. Vérifier le câblage et adapter les interfaces des modèles de configuration.
-3. Configurer les VLAN, les trunks, les passerelles inter-VLAN, le client DHCP WAN et le service DHCP sur `R1-ISP`.
-4. Générer un trafic sortant depuis un client du campus vers le serveur de test pour vérifier les traductions NAT/PAT.
-5. Enregistrer les sorties des tests listés dans [`tests/validation.md`](tests/validation.md), puis ajouter des preuves anonymisées dans `evidence/` en suivant le [guide des captures et preuves](evidence/README.md).
-
-Les résultats de test n’apparaissent pas comme réussis avant qu’une preuve issue de la maquette soit ajoutée. La topologie Mermaid éditable est dans [`images/topologie-lycee-horizon.mmd`](images/topologie-lycee-horizon.mmd) ; les choix de conception sont détaillés dans [`docs/architecture.md`](docs/architecture.md) et [`docs/decisions.md`](docs/decisions.md).
-
-## Structure du dépôt
+## Structure
 
 ```text
 .
-├── README.md
-├── docs/                 # Architecture et décisions de conception
-├── configs/              # Modèles IOS génériques, à adapter
-├── tests/                # Plan de validation et résultats à consigner
-├── evidence/             # Emplacement des preuves issues d’EVE-NG
-└── images/               # Topologie PNG et source Mermaid
+├── docs/                 # Architecture et décisions
+├── configs/              # Modèles d’exemple, nettoyés et à adapter
+├── tests/                # Matrice et synthèse des résultats
+├── evidence/             # Capture EVE-NG et preuves nettoyées
+└── images/               # Source Mermaid et rendu de la topologie
 ```
 
-## Limites et sécurité
+## Reproduire et poursuivre le lab
 
-Il s’agit d’un lab pédagogique, pas d’une conception prête pour la production. Les configurations exemples ne doivent pas être confondues avec des configurations exportées de la maquette. Les images Cisco, licences et fichiers propriétaires EVE-NG ne sont pas inclus. Aucun identifiant ou secret réel ne doit être publié.
+1. Recréer les nœuds et liens dans EVE-NG avec des images auxquelles tu as légalement accès.
+2. Comparer les interfaces et VLAN à la [topologie](docs/architecture.md) et aux preuves actuelles.
+3. Diagnostiquer le VLAN 999 et l’état STP de `SW-EDU Et0/3`; vérifier les besoins VLAN 40/99 sur ce switch.
+4. Tester explicitement les flux élèves → VLAN 20 et les autres politiques requises ; revoir la règle `permit ... any` avant de revendiquer une isolation.
+5. Vérifier une sauvegarde persistante distincte de la running-config, puis ajouter toute nouvelle preuve après expurgation.
+
+Les fichiers `*.example.cfg` restent des modèles de travail adaptés aux valeurs observées, **pas des exports complets de la maquette**. Consulte [`configs/README.md`](configs/README.md) et [`evidence/README.md`](evidence/README.md) avant publication.

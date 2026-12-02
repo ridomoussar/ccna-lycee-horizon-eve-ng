@@ -1,0 +1,31 @@
+Supervisor> ping 10.10.10.1
+
+84 bytes from 10.10.10.1 icmp_seq=1 ttl=255 time=1.879 ms
+84 bytes from 10.10.10.1 icmp_seq=2 ttl=255 time=2.001 ms
+84 bytes from 10.10.10.1 icmp_seq=3 ttl=255 time=3.360 ms
+84 bytes from 10.10.10.1 icmp_seq=4 ttl=255 time=1.963 ms
+84 bytes from 10.10.10.1 icmp_seq=5 ttl=255 time=2.024 ms
+
+Supervisor>
+
+
+Teacher-A> ping 10.10.20.1
+
+84 bytes from 10.10.20.1 icmp_seq=1 ttl=255 time=1.779 ms
+84 bytes from 10.10.20.1 icmp_seq=2 ttl=255 time=2.446 ms
+84 bytes from 10.10.20.1 icmp_seq=3 ttl=255 time=5.179 ms
+84 bytes from 10.10.20.1 icmp_seq=4 ttl=255 time=1.944 ms
+84 bytes from 10.10.20.1 icmp_seq=5 ttl=255 time=2.921 ms
+
+Teacher-A>
+
+
+Student-B> ping 10.10.30.1
+
+84 bytes from 10.10.30.1 icmp_seq=1 ttl=255 time=2.083 ms
+84 bytes from 10.10.30.1 icmp_seq=2 ttl=255 time=1.999 ms
+84 bytes from 10.10.30.1 icmp_seq=3 ttl=255 time=2.043 ms
+84 bytes from 10.10.30.1 icmp_seq=4 ttl=255 time=2.386 ms
+84 bytes from 10.10.30.1 icmp_seq=5 ttl=255 time=1.779 ms
+
+Student-B>

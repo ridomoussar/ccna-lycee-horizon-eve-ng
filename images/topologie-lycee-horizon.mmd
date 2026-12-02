@@ -1,22 +1,31 @@
 flowchart TB
-  R1["R1-LYCEE<br/>Inter-VLAN · NAT/PAT · client DHCP WAN"]
-  CORE["SW-CORE-A<br/>Distribution · racine STP visée"]
+  RLYCEE["R-LYCEE<br/>Router-on-a-stick · DHCP LAN · NAT/PAT · ACL"]
+  CORE["SW-CORE<br/>Distribution"]
   ADM["SW-ADM<br/>Bâtiment administratif"]
-  PED["SW-PED<br/>Bâtiment pédagogique"]
-  ISP["R1-ISP<br/>DHCP WAN · ISP simulé"]
-  EXT["SRV-TEST<br/>203.0.113.10/24"]
-  S1["SRV-PED<br/>10.10.40.10 · VLAN 40"]
-  A1["PC Direction<br/>VLAN 10 · ADMIN"]
-  A2["PC Personnel<br/>VLAN 20 · STAFF"]
-  P1["PC Enseignant<br/>VLAN 20 · STAFF"]
-  P2["PC Élève<br/>VLAN 30 · STUDENTS"]
-  R1 ---|"trunk 802.1Q · VLAN 10,20,30,40,99"| CORE
-  CORE ---|"trunk · VLAN 10,20,30,40,99"| ADM
-  CORE ---|"trunk · VLAN 10,20,30,40,99"| PED
-  R1 ---|"DHCP client · 198.51.100.0/24"| ISP
-  ISP ---|"réseau externe simulé · 203.0.113.0/24"| EXT
-  ADM ---|"access VLAN 10"| A1
-  ADM ---|"access VLAN 20"| A2
-  PED ---|"access VLAN 20"| P1
-  PED ---|"access VLAN 30"| P2
-  CORE ---|"access VLAN 40"| S1
+  EDU["SW-EDU<br/>Bâtiment pédagogique<br/>Et0/3 : aucun VLAN en forwarding STP dans la sortie fournie"]
+  ISP["R-ISP<br/>DHCP WAN · route externe"]
+  SERVER["SVR-EDU<br/>10.10.40.10/24 · VLAN 40"]
+  EXT["Remote server<br/>203.0.113.100/24 · cible ICMP simulée"]
+
+  RLYCEE ---|"Ethernet0/0 ↔ Et0/0 · trunk 802.1Q"| CORE
+  CORE ---|"Et0/1 ↔ Et0/0 · trunk"| ADM
+  CORE ---|"Et0/2 ↔ Et0/0 · trunk"| EDU
+  ADM ---|"Et0/3 ↔ Et0/3 · trunk ; STP à diagnostiquer côté SW-EDU"| EDU
+  CORE ---|"Et0/3 · access VLAN 40"| SERVER
+  RLYCEE ---|"Ethernet0/1 · 198.51.100.2/24"| ISP
+  ISP ---|"203.0.113.0/24 · .1"| EXT
+
+  subgraph ADMIN["Bâtiment administratif"]
+    SUP["Supervisor · VLAN 10<br/>10.10.10.50/24"]
+    STAFF["Staff · VLAN 20"]
+  end
+  subgraph SCHOOL["Bâtiment pédagogique"]
+    TEACHER["Teacher-A · VLAN 20<br/>10.10.20.51/24"]
+    STUDENTB["Student-B · VLAN 30<br/>10.10.30.50/23"]
+    STUDENTA["Student-A · VLAN 30<br/>10.10.30.51/23"]
+  end
+  ADM ---|"Et0/1 · access VLAN 10"| SUP
+  ADM ---|"Et0/2 · access VLAN 20"| STAFF
+  EDU ---|"Et0/1 · access VLAN 20"| TEACHER
+  EDU ---|"Et0/2 · access VLAN 30"| STUDENTB
+  EDU ---|"Et1/0 · access VLAN 30"| STUDENTA

@@ -1,0 +1,11 @@
+Adresse : 203.0.113.100 , Protocol : ICMP , Résultat : Réussi
+
+Student-A> ping 203.0.113.100
+
+84 bytes from 203.0.113.100 icmp_seq=1 ttl=62 time=3.886 ms
+84 bytes from 203.0.113.100 icmp_seq=2 ttl=62 time=7.869 ms
+84 bytes from 203.0.113.100 icmp_seq=3 ttl=62 time=3.653 ms
+84 bytes from 203.0.113.100 icmp_seq=4 ttl=62 time=4.009 ms
+84 bytes from 203.0.113.100 icmp_seq=5 ttl=62 time=2.621 ms
+
+Student-A>

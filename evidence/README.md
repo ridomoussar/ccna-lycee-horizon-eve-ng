@@ -1,47 +1,42 @@
-# Captures et preuves du lab
+# Preuves EVE-NG — Lycée Horizon
 
-Cette checklist indique **quoi recueillir** pour documenter la maquette réelle. Elle ne signifie pas que les tests ont été exécutés ou réussis : les résultats restent « À mesurer » dans [`../tests/validation.md`](../tests/validation.md) jusqu’à l’ajout d’une preuve issue du lab.
+Les fichiers de ce dossier proviennent de l’archive fournie pour le lab, puis ont été vérifiés et nettoyés avant intégration. Ils ne signifient pas que tous les tests sont réussis : consulter la [matrice de validation](../tests/validation.md) et la [synthèse des résultats](../tests/results-eve-ng.md), qui distinguent réussite, résultat partiel, anomalie et absence de preuve.
 
-## Capture visuelle indispensable
+## Capture de topologie
 
-- [ ] **`01-topologie-eve-ng.png` — Vue d’ensemble du lab dans EVE-NG.** Fais une capture du canevas entier avec les noms des équipements et les liaisons lisibles. Si le canevas est trop large, ajoute `01a-topologie-batiment-administratif.png` et `01b-topologie-batiment-pedagogique.png` en complément, sans remplacer la vue d’ensemble. Montre l’état des nœuds si cela aide à comprendre le lab, mais ne laisse pas entendre qu’un état « démarré » prouve la connectivité.
+- [`01-topologie-eve-ng.png`](01-topologie-eve-ng.png) — capture du canevas EVE-NG fourni. Elle montre les noms, liaisons et principaux sous-réseaux de la maquette. La présence d’un nœud dans le canevas ne prouve pas à elle seule son état de service ou sa connectivité.
 
-## Résultats à recueillir pour les tests
+## Sorties et observations intégrées
 
-Les captures de console ne sont pas obligatoires si tu peux copier la sortie dans un fichier `.txt` : **un texte lisible est préférable à une capture floue ou tronquée**. Garde la commande, le nom de l’équipement, les valeurs pertinentes et le résultat exact. Si tu choisis des captures d’écran, reprends le même nom de fichier avec l’extension `.png`.
+| Fichier | Contenu / limite importante |
+|---|---|
+| [`02-etat-interfaces.txt`](02-etat-interfaces.txt) | Interfaces ; `R-LYCEE Ethernet0/0.999` est `deleted/down`. |
+| [`03-vlans-ports.txt`](03-vlans-ports.txt) | Inventaires VLAN ; VLAN 40/99/999 absents de la sortie `SW-EDU`. |
+| [`04-trunks.txt`](04-trunks.txt) | Trunks, VLAN autorisés/natifs et forwarding STP ; aucun VLAN en forwarding sur `SW-EDU Et0/3`. |
+| [`05-adressage-clients.txt`](05-adressage-clients.txt) | Paramètres IP VPCS ; MAC et métadonnées locales supprimées. |
+| [`06-passerelles.txt`](06-passerelles.txt) | Pings vers passerelles VLAN 10/20/30 uniquement. |
+| [`07-meme-vlan.txt`](07-meme-vlan.txt) | Ping réussi entre deux hôtes du VLAN 30. |
+| [`08-inter-vlan.txt`](08-inter-vlan.txt) | Flux Administration → Personnel réussi ; Élèves → Administration refusé. |
+| [`09-dhcp-lan.txt`](09-dhcp-lan.txt) | Baux LAN ; Client-ID et adresses matérielles retirés. |
+| [`10-dhcp-wan.txt`](10-dhcp-wan.txt) | Bail WAN `198.51.100.2/24` ; identifiants DHCP retirés. |
+| [`11-route-defaut.txt`](11-route-defaut.txt) | Route `S*` via `198.51.100.1` ; route statique, pas route dynamique apprise. |
+| [`12-nat-translations.txt`](12-nat-translations.txt) | Cinq traductions ICMP du client `10.10.30.51` vers `203.0.113.100`. |
+| [`13-nat-statistics.txt`](13-nat-statistics.txt) | Compteurs avant/après trafic ; 20 hits, pic de 5 translations après. |
+| [`14-cible-externe.txt`](14-cible-externe.txt) | Ping 5/5 vers cible externe simulée `203.0.113.100`. |
+| [`15-trafic-retour.txt`](15-trafic-retour.txt) | Note interprétative ; les réponses T12 et traductions T10 étayent le retour ICMP, sans capture indépendante. |
+| [`16-acl-flux.txt`](16-acl-flux.txt) | ACL et essais vers VLAN 10/40 ; aucun essai vers VLAN 20, la règle `permit ... any` peut l’autoriser. |
+| [`17-extrait-running-config-R-LYCEE-nettoye.txt`](17-extrait-running-config-R-LYCEE-nettoye.txt) | Extrait expurgé de `show running-config`; ne prouve **pas** la sauvegarde persistante. |
 
-| ID | Fichier attendu | Ce qu’il faut montrer |
-|---|---|---|
-| T01 | `02-etat-interfaces.txt` | `show ip interface brief` sur `R1-LYCEE` et `R1-ISP` ; état des interfaces des commutateurs (par exemple `show interfaces status` si la commande existe sur l’image utilisée). Signale les interfaces down et leur rôle au lieu de les masquer. |
-| T02 | `03-vlans-ports.txt` | `show vlan brief` sur `SW-CORE-A`, `SW-ADM` et `SW-PED` ; VLAN présents et ports d’accès associés, dont le VLAN natif 999 s’il est prévu sur l’équipement. |
-| T03 | `04-trunks.txt` | `show interfaces trunk` sur les commutateurs concernés ; trunks actifs, VLAN autorisés et VLAN natif (999 si cette valeur est configurée). Vérifie que les deux extrémités d’un trunk concordent. |
-| — | `05-adressage-clients.txt` | Adresse IP, masque, passerelle et VLAN de chaque client utilisé dans les essais ; commande d’affichage selon le type de client (VPCS, Linux ou autre). Cette fiche aide à interpréter les pings. |
-| T04 | `06-passerelles.txt` | Depuis au moins un client de chaque VLAN testé, ping vers sa passerelle ; indique source, destination, nombre de réponses et pertes. |
-| T05 | `07-meme-vlan.txt` | Ping entre deux hôtes du même VLAN, si deux hôtes sont disponibles. Sinon, note « non testé » et pourquoi. |
-| T06 | `08-inter-vlan.txt` | Pings ou tests applicatifs entre les VLAN qui doivent communiquer selon ta maquette ; indique chaque source, destination et résultat. Si une communication est volontairement bloquée, note la règle attendue. |
-| T07 | `09-dhcp-lan.txt` | Adresse reçue par un client LAN et, si disponible, bail/pool côté serveur DHCP. Précise où se trouve ce serveur et le VLAN concerné. Si le DHCP LAN n’est pas configuré, dis-le explicitement. |
-| T08 | `10-dhcp-wan.txt` | Bail attribué à `R1-LYCEE` : `show ip dhcp binding` sur `R1-ISP` et état/adresse de l’interface WAN sur `R1-LYCEE` (`show ip interface brief` ; `show dhcp lease` si l’image le prend en charge). |
-| T09 | `11-route-defaut.txt` | `show ip route` sur `R1-LYCEE`, avec la route par défaut et son origine si elle est identifiable (DHCP ou configuration statique). |
-| T10 | `12-nat-translations.txt` | Génère d’abord un trafic sortant depuis un client, puis recueille `show ip nat translations` sur `R1-LYCEE`. Inclue l’adresse source du client, la cible et l’heure du test. |
-| T11 | `13-nat-statistics.txt` | `show ip nat statistics` avant et après le trafic de test, ou deux relevés clairement identifiés. N’efface pas les compteurs uniquement pour produire une capture. |
-| T12 | `14-cible-externe.txt` | Test vers le serveur de test derrière `R1-ISP` : ping ou test de service réellement utilisé. Indique l’adresse de la cible, le protocole et le résultat exact. |
-| T13 | `15-trafic-retour.txt` | Résultat observé du trafic de retour, avec la table NAT ou les sorties utiles. Ne déduis pas le retour d’une simple entrée de configuration. |
-| T14 | `16-acl-flux.txt` | Seulement si une ACL est configurée : `show access-lists` et un essai autorisé ainsi qu’un essai qui doit être refusé. Si aucune ACL n’est configurée, note « N/A — aucune ACL dans la maquette » dans le tableau de validation. |
-| T15 | `17-configuration-sauvegardee.txt` | Preuve que la configuration est sauvegardée (par exemple état de sauvegarde EVE-NG ou extrait pertinent de la configuration de démarrage). Ne publie jamais un `show startup-config` complet sans l’avoir nettoyé. |
+## Sécurité et provenance
 
-Les noms de fichiers servent de repères ; ajoute la date au contenu. Pour plusieurs essais du même test, conserve des noms distincts, par exemple `12-nat-translations-2026-11-30.txt`.
+Le fichier source `show running-config` contenait des données d’authentification ; il n’est pas publié. L’extrait 17 a été limité aux commandes de réseau nécessaires, sans mots de passe, secrets/hash, identifiants d’utilisateur ni domaine. Dans les fichiers DHCP et VPCS, les MAC, Client-ID et métadonnées non nécessaires ont été retirés. L’archive ZIP originale n’est pas incluse.
 
-## Comment faire les captures
+Avant d’ajouter de nouvelles preuves : retirer les mots de passe, secrets et hashes, noms d’utilisateur, clés privées, communautés SNMP, jetons, identifiants DHCP/MAC et informations d’accès EVE-NG. Garder les échecs et résultats partiels ; ne pas les remplacer par le résultat attendu. N’inclure aucun fichier `.unl`, image IOS/Cisco, licence ou machine virtuelle.
 
-1. Ouvre la console du bon équipement dans EVE-NG et vérifie le nom affiché avant de lancer la commande.
-2. Pour un résultat CLI, copie la sortie texte complète, avec la commande et le prompt si possible. Si une capture d’écran est nécessaire, garde la commande et assez de contexte à l’écran pour identifier l’équipement ; assure-toi que le texte est lisible.
-3. Pour les tests de connectivité, consigne aussi la source, la cible, le protocole, la date et le nombre de paquets envoyés/reçus. Conserve les échecs et les pertes : ils font partie du diagnostic.
-4. Ajoute un court commentaire quand une commande n’est pas disponible sur l’image IOS utilisée ou quand un élément est absent de la maquette.
-5. N’inscris « réussi » dans `tests/validation.md` qu’après observation du résultat et ajout du fichier de preuve correspondant.
+## Compléments à recueillir dans EVE-NG
 
-## Sécurité avant publication
-
-- Masque les mots de passe, secrets, hash de secret, noms d’utilisateur, communautés SNMP, clés SSH, clés prépartagées, jetons, identifiants de compte et URL de session EVE-NG.
-- Ne publie pas d’adresses IP publiques personnelles ou d’informations d’accès à ton serveur. Remplace-les par des exemples de documentation si elles ne sont pas nécessaires.
-- N’ajoute pas de fichiers de lab `.unl`, d’images IOS/Cisco, de licences, d’images de machines virtuelles ni de configuration complète non nettoyée.
-- Vérifie chaque fichier avant `git add` et `git push`. Les preuves doivent provenir de ta propre maquette et ne doivent pas divulguer d’informations privées.
+1. Un relevé détaillé `show spanning-tree` pour `SW-EDU Et0/3` et la raison de son absence de forwarding.
+2. La liste des VLAN/SVI sur `SW-EDU`, dont VLAN 40, 99 et 999 si le design le requiert.
+3. Un essai Élèves → Personnel (VLAN 20), puis un contrôle/correctif de l’ACL.
+4. Des essais supplémentaires pour les VLAN 40/99 si requis.
+5. Une preuve de sauvegarde persistante distincte de `show running-config`, nettoyée avant publication.

@@ -1,0 +1,46 @@
+SW-CORE#sh vlan br
+
+VLAN Name                             Status    Ports
+---- -------------------------------- --------- -------------------------------
+1    default                          active    Et1/1, Et1/2, Et1/3
+10   ADMIN                            active
+20   STAFF                            active
+30   STUDENTS                         active
+40   SERVERS                          active    Et0/3
+99   MANAGEMENT                       active    Et1/0
+999  NATIVE                           active
+1002 fddi-default                     act/unsup
+1003 token-ring-default               act/unsup
+1004 fddinet-default                  act/unsup
+1005 trnet-default                    act/unsup
+SW-CORE#
+
+SW-ADM#sh vlan br
+
+VLAN Name                             Status    Ports
+---- -------------------------------- --------- -------------------------------
+1    default                          active
+10   ADMIN                            active    Et0/1
+20   STAFF                            active    Et0/2
+30   STUDENTS                         active
+40   SERVERS                          active
+99   MANAGEMENT                       active
+999  NATIVE                           active
+1002 fddi-default                     act/unsup
+1003 token-ring-default               act/unsup
+1004 fddinet-default                  act/unsup
+1005 trnet-default                    act/unsup
+SW-ADM#
+
+SW-EDU#sh vlan br
+
+VLAN Name                             Status    Ports
+---- -------------------------------- --------- -------------------------------
+1    default                          active
+20   VLAN0020                         active    Et0/1
+30   VLAN0030                         active    Et0/2
+1002 fddi-default                     act/unsup
+1003 token-ring-default               act/unsup
+1004 fddinet-default                  act/unsup
+1005 trnet-default                    act/unsup
+SW-EDU#

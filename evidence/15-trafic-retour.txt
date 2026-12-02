@@ -1,0 +1,10 @@
+# Trafic retour — interprétation des éléments fournis
+
+Le fichier source de l’archive indique que le trafic retour « est bon » d’après les traductions NAT. Cette phrase seule n’est pas une sortie de commande indépendante.
+
+Les éléments vérifiables associés sont :
+
+- `14-cible-externe.txt` montre cinq réponses ICMP reçues par Student-A depuis `203.0.113.100`.
+- `12-nat-translations.txt` montre des traductions ICMP de `10.10.30.51` vers l’adresse WAN `198.51.100.2`, pour la cible `203.0.113.100`.
+
+Ces deux sorties étayent le retour des réponses ICMP dans ce test. Aucune capture séparée de paquets ou de service applicatif n’a été fournie.

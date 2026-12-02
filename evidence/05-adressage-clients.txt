@@ -1,0 +1,27 @@
+# Adressage observé des clients — extrait nettoyé
+# Les adresses MAC et métadonnées locales de console ont été omises.
+# Source : commandes `show ip` exécutées sur les VPCS indiqués dans l’archive reçue.
+
+Supervisor>
+IP/MASK     : 10.10.10.50/24
+GATEWAY     : 10.10.10.1
+DNS         : 10.10.40.10
+DHCP SERVER : 10.10.10.1
+DHCP LEASE  : 72922, 86400/43200/75600
+
+Teacher-A>
+IP/MASK     : 10.10.20.51/24
+GATEWAY     : 10.10.20.1
+DNS         : 10.10.40.10
+DHCP SERVER : 10.10.20.1
+DHCP LEASE  : 73151, 86400/43200/75600
+
+Student-B>
+IP/MASK     : 10.10.30.50/23
+GATEWAY     : 10.10.30.1
+DNS         : 10.10.40.10
+DHCP SERVER : 10.10.30.1
+DHCP LEASE  : 76140, 86400/43200/75600
+
+# Les valeurs de bail ci-dessus sont transcrites comme affichées par VPCS ;
+# l’heure d’exécution et le fuseau ne figurent pas dans la sortie fournie.

@@ -1,0 +1,20 @@
+# DHCP WAN — extrait nettoyé
+# Les identifiants client/transaction ont été omis de la sortie originale.
+
+R-ISP# show ip dhcp binding
+IP address          Lease expiration        Type
+198.51.100.2        Dec 02 2026 05:52 PM    Automatic
+
+R-LYCEE# show ip interface brief | include DHCP
+Ethernet0/1          198.51.100.2    YES DHCP   up   up
+
+R-LYCEE# show dhcp lease
+Temp IP addr: 198.51.100.2  for peer on Interface: Ethernet0/1
+Temp sub net mask: 255.255.255.0
+DHCP Lease server: 198.51.100.1, state: 5 Bound
+Lease: 86400 secs, Renewal: 43200 secs, Rebind: 75600 secs
+Temp default-gateway addr: 198.51.100.1
+Hostname: R-LYCEE
+
+# L’horodatage d’expiration est transcrit tel qu’affiché par l’IOS ;
+# le fuseau horaire de cette sortie n’est pas précisé.

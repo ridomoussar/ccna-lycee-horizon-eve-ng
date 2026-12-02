@@ -2,57 +2,60 @@
 
 ## Contexte et périmètre
 
-Le Lycée Horizon est un scénario pédagogique fictif : un campus composé d’un bâtiment administratif et d’un bâtiment pédagogique. La conception proposée segmente les usages en VLAN et utilise `R1-LYCEE` comme passerelle inter-VLAN et sortie WAN. `R1-ISP` simule le fournisseur d’accès, attribue une adresse WAN par DHCP et relie le lab à un réseau externe de test.
+Lycée Horizon est un **scénario pédagogique fictif** de réseau de campus réparti entre un bâtiment administratif et un bâtiment pédagogique. Cette documentation distingue les éléments visibles dans la capture EVE-NG et les sorties CLI/VPCS des intentions qui ne sont pas encore validées. La maquette n’est pas une infrastructure réelle ni une configuration prête pour la production.
 
-La topologie et le plan d’adressage ci-dessous décrivent le scénario. Les interfaces, les versions d’images et les résultats doivent être ajustés aux valeurs réellement observées dans EVE-NG.
+## Topologie observée
 
-## Topologie logique
+![Topologie du lab Lycée Horizon](../images/topologie-lycee-horizon.png)
 
-![Topologie du réseau du lycée Horizon](../images/topologie-lycee-horizon.png)
+La [capture EVE-NG d’origine](../evidence/01-topologie-eve-ng.png) fait foi pour la disposition graphique. Les libellés de ports sont ceux lisibles sur l’image ; les sorties CLI attestent l’état des interfaces/trunks mais ne prouvent pas seules chaque correspondance de câble.
 
-La source Mermaid modifiable est [`../images/topologie-lycee-horizon.mmd`](../images/topologie-lycee-horizon.mmd).
+| Nœud | Rôle observé |
+|---|---|
+| `R-LYCEE` | Routage inter-VLAN par sous-interfaces, DHCP LAN, client DHCP WAN, NAT/PAT, filtrage des étudiants |
+| `R-ISP` | Réseau WAN de lab, serveur DHCP du WAN et route vers le réseau externe simulé |
+| `SW-CORE` | Commutateur central reliant routeur, accès bâtiments et serveur interne |
+| `SW-ADM` | Commutateur d’accès du bâtiment administratif |
+| `SW-EDU` | Commutateur d’accès du bâtiment pédagogique |
+| `SVR-EDU` | Serveur interne VLAN 40, `10.10.40.10/24` |
+| Remote server | Cible ICMP du réseau externe de lab, `203.0.113.100` |
 
-## Segmentation et adressage du scénario
+Les liaisons de la capture sont `R-LYCEE Ethernet0/0`–`SW-CORE Et0/0`, `R-LYCEE Ethernet0/1`–`R-ISP Ethernet0/0`, `SW-CORE Et0/1`–`SW-ADM Et0/0`, `SW-CORE Et0/2`–`SW-EDU Et0/0`, `SW-ADM Et0/3`–`SW-EDU Et0/3`, et `SVR-EDU`–`SW-CORE Et0/3`. Les postes illustrés sont rattachés aux ports d’accès des switches de bâtiment. Vérifier les ports dans le lab avant de recopier cette représentation lors d’un autre déploiement.
 
-| Segment | Fonction | Sous-réseau proposé | Passerelle proposée |
+## Segmentation et adressage vus dans les sorties
+
+| Segment | Fonction | Réseau | Passerelle / adresse observée |
 |---|---|---|---|
-| VLAN 10 | Administration | `10.10.10.0/24` | `10.10.10.1` |
-| VLAN 20 | Personnel | `10.10.20.0/24` | `10.10.20.1` |
-| VLAN 30 | Élèves | `10.10.30.0/23` | `10.10.30.1` |
-| VLAN 40 | Serveurs | `10.10.40.0/24` | `10.10.40.1` |
-| VLAN 99 | Gestion réseau | `10.10.99.0/24` | `10.10.99.1` |
-| VLAN 999 | Natif | `n/d` | `n/d` |
-| WAN de laboratoire | Bail DHCP de `R1-ISP` vers `R1-LYCEE` | `198.51.100.0/24` | `198.51.100.1` côté ISP |
-| Réseau externe simulé | Destination de test derrière `R1-ISP` | `203.0.113.0/24` | `203.0.113.1` côté ISP |
+| VLAN 10 | ADMIN | `10.10.10.0/24` | `R-LYCEE 10.10.10.1` |
+| VLAN 20 | STAFF | `10.10.20.0/24` | `R-LYCEE 10.10.20.1` |
+| VLAN 30 | STUDENTS | `10.10.30.0/23` | `R-LYCEE 10.10.30.1` |
+| VLAN 40 | SERVERS | `10.10.40.0/24` | `R-LYCEE 10.10.40.1`; serveur `.10` |
+| VLAN 99 | MANAGEMENT | `10.10.99.0/24` | `R-LYCEE 10.10.99.1`; switches `.2`, `.3`, `.4` |
+| VLAN 999 | Native | sans IP | visible sur `SW-CORE` et `SW-ADM`, absent de `show vlan brief` sur `SW-EDU` |
+| WAN lab | `R-LYCEE` ↔ `R-ISP` | `198.51.100.0/24` | WAN `R-LYCEE .2` par DHCP ; `R-ISP .1` |
+| Externe simulé | `R-ISP` ↔ serveur | `203.0.113.0/24` | `R-ISP .1` ; serveur `.100` |
 
-Les sous-réseaux WAN et externes utilisent des plages TEST-NET réservées aux exemples et à la documentation. Ils ne désignent pas des adresses Internet réelles.
+Les préfixes `198.51.100.0/24` et `203.0.113.0/24` sont des plages TEST-NET réservées à la documentation ; le ping observé cible un serveur dans le lab, pas une adresse Internet publique réelle.
 
-## Rôles des équipements
+## Rôles et chemins de trafic
 
-- **R1-LYCEE :** sous-interfaces 802.1Q pour le routage inter-VLAN, NAT/PAT côté campus et client DHCP sur l’interface WAN.
-- **R1-ISP :** interface WAN de laboratoire et pool DHCP pour `R1-LYCEE` ; interface distincte vers le réseau externe simulé.
-- **SW-CORE-A :** distribution entre routeur, bâtiments et réseau de serveurs ; racine STP visée dans le scénario.
-- **SW-ADM / SW-PED :** commutateurs d’accès des deux bâtiments.
-- **VPCS / serveur de test :** clients de validation et destination de trafic simulée.
+1. Les postes observés des VLAN 10, 20 et 30 reçoivent des paramètres DHCP de `R-LYCEE` et utilisent leur passerelle de sous-interface.
+2. Les trunks 802.1Q relient les équipements de commutation et `R-LYCEE`. Le natif configuré/annoncé est VLAN 999 ; il faut résoudre l’absence de ce VLAN dans l’inventaire de `SW-EDU`.
+3. Pour les flux inter-VLAN testés, `R-LYCEE` assure le routage. Administration → Personnel fonctionne ; Élèves → Administration est bloqué par `STUDENTS-IN`.
+4. Pour la cible externe de lab, `R-LYCEE` sort vers `R-ISP`, traduit l’adresse source avec PAT vers `198.51.100.2`, puis `R-ISP` route vers `203.0.113.100`. Les cinq réponses ICMP et les traductions correspondantes sont observées.
 
-Les ports physiques ou virtuels précis et les images utilisées ne sont pas fournis dans la documentation source ; il faut les relever dans la maquette avant de publier des exports exacts.
+## État des services et sécurité
 
-## Chemin du trafic
+- **DHCP LAN :** des bindings et clients confirment des baux VLAN 10/20/30 depuis `R-LYCEE`. Les VLAN 40/99 ne sont pas couverts par ces preuves.
+- **DHCP WAN :** `R-LYCEE Ethernet0/1` a reçu `198.51.100.2/24` de `R-ISP` (`198.51.100.1`), bail 86400 s.
+- **Route par défaut :** `S*` via `198.51.100.1`. L’extrait `running-config` montre une route statique avec l’option `dhcp`; ne pas la décrire comme un apprentissage dynamique.
+- **NAT/PAT :** cinq traductions ICMP sont visibles pour un ping depuis `10.10.30.51` vers `203.0.113.100`. Statistiques post-trafic : 20 hits, 0 miss et pic de cinq traductions.
+- **ACL étudiants :** les flux élèves → VLAN 10 (refusé) et élèves → VLAN 40 (autorisé) ont été testés. La règle finale `permit ... any` peut autoriser le VLAN 20 ; ce flux n’a pas été testé et l’objectif de séparation n’est pas prouvé.
+- **STP :** `SW-EDU Et0/3` apparaît comme trunk mais aucun VLAN n’y est en forwarding. Déterminer avec `show spanning-tree` si c’est un blocage attendu ou une anomalie.
+- **Sauvegarde :** seule une running-config nettoyée partielle est publiée ; la sauvegarde persistante n’est pas prouvée.
 
-1. Un poste reçoit une adresse dans le sous-réseau de son VLAN et utilise la passerelle correspondante.
-2. Le trunk 802.1Q transporte les VLAN entre les commutateurs et `R1-LYCEE`.
-3. Pour atteindre un autre VLAN, le poste envoie le trafic à `R1-LYCEE`, qui assure le routage inter-VLAN.
-4. Pour une destination externe du lab, `R1-LYCEE` envoie le trafic vers `R1-ISP`. Le NAT/PAT traduit les sources du campus vers l’adresse WAN obtenue par DHCP.
-5. `R1-ISP` achemine le trafic vers le serveur du réseau `203.0.113.0/24`. Un test de bout en bout doit confirmer la réponse et la création d’une entrée de traduction.
-
-## Services, filtrage et points à confirmer
-
-- Le DHCP WAN entre `R1-ISP` et `R1-LYCEE` est prévu par le scénario et documenté dans les modèles de configuration.
-- Le DHCP des postes LAN est distinct du DHCP WAN ; l’emplacement du serveur et les pools LAN doivent être confirmés sur la maquette.
-- Le NAT/PAT est documenté comme ajouté sur `R1-LYCEE`, mais le type, la règle réellement exécutée et les tests associés doivent être consignés.
-- Les ACL de segmentation sont un objectif de conception. Ne pas les annoncer comme actives tant que les règles et tests permis/refusés n’ont pas été capturés.
-- La route par défaut après attribution DHCP doit être vérifiée avec la version IOS utilisée.
+La matrice de résultats détaillée est dans [`../tests/validation.md`](../tests/validation.md), et la synthèse dans [`../tests/results-eve-ng.md`](../tests/results-eve-ng.md).
 
 ## Limites techniques
 
-Les images disponibles dans EVE-NG ne prennent pas toutes en charge les mêmes commandes. Adapter les noms d’interfaces, les fonctions de commutation et la syntaxe IOS aux images installées. Ce document décrit une maquette de niveau CCNA et ne constitue pas une architecture de production.
+Les sorties correspondent aux images IOS utilisées dans la maquette fournie ; d’autres versions peuvent présenter des interfaces ou commandes différentes. Les modèles du dépôt sont des exemples nettoyés et non des exports complets. Ne publier aucune image propriétaire, licence, secret ou configuration non expurgée.

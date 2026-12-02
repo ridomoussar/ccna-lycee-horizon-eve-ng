@@ -1,0 +1,24 @@
+L'administration et le staff doivent communiquer entre eux.
+
+Supervisor> ping 10.10.20.51
+
+84 bytes from 10.10.20.51 icmp_seq=1 ttl=63 time=6.454 ms
+84 bytes from 10.10.20.51 icmp_seq=2 ttl=63 time=7.796 ms
+84 bytes from 10.10.20.51 icmp_seq=3 ttl=63 time=3.590 ms
+84 bytes from 10.10.20.51 icmp_seq=4 ttl=63 time=4.259 ms
+84 bytes from 10.10.20.51 icmp_seq=5 ttl=63 time=3.661 ms
+
+Supervisor>
+
+
+Par contre les élèves n'ont pas le droit d'interagir avec le personnel de l'administration.
+
+Student-A> ping 10.10.10.50
+
+*10.10.30.1 icmp_seq=1 ttl=255 time=2.160 ms (ICMP type:3, code:13, Communication administratively prohibited)
+*10.10.30.1 icmp_seq=2 ttl=255 time=2.046 ms (ICMP type:3, code:13, Communication administratively prohibited)
+*10.10.30.1 icmp_seq=3 ttl=255 time=2.118 ms (ICMP type:3, code:13, Communication administratively prohibited)
+*10.10.30.1 icmp_seq=4 ttl=255 time=2.033 ms (ICMP type:3, code:13, Communication administratively prohibited)
+*10.10.30.1 icmp_seq=5 ttl=255 time=3.517 ms (ICMP type:3, code:13, Communication administratively prohibited)
+
+Student-A>

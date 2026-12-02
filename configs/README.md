@@ -1,16 +1,13 @@
-# Configurations
+# Modèles de configuration
 
-Ce répertoire doit contenir des configurations **nettoyées et vérifiées**. Les fichiers `*.example.cfg` sont des exemples génériques inspirés du plan proposé ; ils ne sont pas les exports de ta maquette et ne doivent pas être présentés comme tels.
+Les fichiers `*.example.cfg` sont des **modèles d’exemple**, adaptés aux noms d’équipements, interfaces, adresses et fonctions visibles dans les preuves fournies. Ils ne constituent pas des exports complets ni des configurations vérifiées ligne à ligne sur chaque équipement. Le seul extrait de configuration réelle publié est [`../evidence/17-extrait-running-config-R-LYCEE-nettoye.txt`](../evidence/17-extrait-running-config-R-LYCEE-nettoye.txt), issu de `show running-config` et nettoyé ; il ne prouve pas la sauvegarde persistante.
 
-## Avant publication
+## Avant publication ou réutilisation
 
-- Exporter les configurations de chaque équipement après vérification (`show running-config`).
-- Comparer l’export à l’état réellement testé dans EVE‑NG.
-- Retirer les mots de passe, clés privées, identifiants, adresses personnelles et commentaires sensibles.
-- Remplacer les secrets par des valeurs fictives et indiquer `! SECRET_REMOVED`.
-- Ne publier aucun fichier d’image Cisco, licence, clé d’activation ou disque virtuel. Publier seulement les noms/version des images utilisées si approprié.
-- Garder les exemples génériques sous `*.example.cfg`; nommer les exports nettoyés, par exemple `R1-LYCEE.sanitized.cfg`.
+- Comparer chaque commande avec l’équipement et la version IOS réellement utilisés.
+- Adapter les interfaces, VLAN, adresses, règles ACL, pools DHCP et routes au lab cible.
+- Retirer les mots de passe, secrets, hashes, noms d’utilisateur, clés privées, communautés SNMP, jetons et données d’accès.
+- Ne jamais réutiliser dans une production les adresses TEST-NET de documentation ni ces exemples de laboratoire.
+- N’inclure aucun fichier d’image Cisco, licence, clé d’activation ou disque virtuel.
 
-## Comment présenter les secrets
-
-Ne mets pas de vrais secrets dans Git, même dans un dépôt privé. Les exemples utilisent `CHANGE_ME` ou `SECRET_REMOVED`. Dans le README, précise que les valeurs ont été expurgées.
+Aucun secret réel ne doit être commité, même dans un dépôt privé. Dans un exemple, remplacer une valeur confidentielle par `CHANGE_ME` ou `SECRET_REMOVED` et indiquer clairement que le fichier est un exemple.

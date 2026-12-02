@@ -1,0 +1,45 @@
+Avant
+
+R-LYCEE#sh ip nat statistics
+Total active translations: 0 (0 static, 0 dynamic; 0 extended)
+Peak translations: 0
+Outside interfaces:
+  Ethernet0/1
+Inside interfaces:
+  Ethernet0/0.10, Ethernet0/0.20, Ethernet0/0.30
+Hits: 0  Misses: 0
+CEF Translated packets: 0, CEF Punted packets: 0
+Expired translations: 0
+Dynamic mappings:
+-- Outside Destination
+[Id: 1] access-list 10 interface Ethernet0/1 refcount 0
+[Id: 2] access-list 20 interface Ethernet0/1 refcount 0
+[Id: 3] access-list 30 interface Ethernet0/1 refcount 0
+
+Total doors: 0
+Appl doors: 0
+Normal doors: 0
+Queued Packets: 0
+R-LYCEE#
+
+Après
+
+R-LYCEE#sh ip nat statistics
+Total active translations: 0 (0 static, 0 dynamic; 0 extended)
+Peak translations: 5, occurred 00:09:03 ago
+Outside interfaces:
+  Ethernet0/1
+Inside interfaces:
+  Ethernet0/0.10, Ethernet0/0.20, Ethernet0/0.30
+Hits: 20  Misses: 0
+CEF Translated packets: 20, CEF Punted packets: 0
+Expired translations: 10
+Dynamic mappings:
+-- Inside Source
+[Id: 4] access-list NAT-LAN interface Ethernet0/1 refcount 0
+
+Total doors: 0
+Appl doors: 0
+Normal doors: 0
+Queued Packets: 0
+R-LYCEE#

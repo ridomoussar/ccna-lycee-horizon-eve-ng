@@ -1,0 +1,9 @@
+Student-A> ping 10.10.30.50
+
+84 bytes from 10.10.30.50 icmp_seq=1 ttl=64 time=1.210 ms
+84 bytes from 10.10.30.50 icmp_seq=2 ttl=64 time=1.070 ms
+84 bytes from 10.10.30.50 icmp_seq=3 ttl=64 time=1.217 ms
+84 bytes from 10.10.30.50 icmp_seq=4 ttl=64 time=1.042 ms
+84 bytes from 10.10.30.50 icmp_seq=5 ttl=64 time=1.052 ms
+
+Student-A>

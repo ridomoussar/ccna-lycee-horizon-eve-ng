@@ -1,6 +1,6 @@
 # Modèles de configuration
 
-Les fichiers `*.example.cfg` sont des **modèles d’exemple**, adaptés aux noms d’équipements, interfaces, adresses et fonctions visibles dans les preuves fournies. Ils ne constituent pas des exports complets ni des configurations vérifiées ligne à ligne sur chaque équipement. Le seul extrait de configuration réelle publié est [`../evidence/17-extrait-running-config-R-LYCEE-nettoye.txt`](../evidence/17-extrait-running-config-R-LYCEE-nettoye.txt), issu de `show running-config` et nettoyé ; il ne prouve pas la sauvegarde persistante.
+Les fichiers `*.example.cfg` sont des **modèles d’exemple**, adaptés aux noms d’équipements, interfaces, adresses et fonctions visibles dans les preuves fournies. Ils ne constituent pas des exports complets ni des configurations vérifiées ligne à ligne sur chaque équipement. Le seul extrait de configuration réelle publié est [`../evidence/17-extrait-startup-config-R-LYCEE-nettoye.txt`](../evidence/17-extrait-startup-config-R-LYCEE-nettoye.txt), provenant d’une sortie `show startup-config` et strictement nettoyé ; il s’agit d’un extrait, pas d’un export complet.
 
 ## Avant publication ou réutilisation
 

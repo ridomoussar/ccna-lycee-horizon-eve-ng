@@ -8,8 +8,9 @@ Extended IP access list STUDENTS-IN
     20 permit udp any eq bootps any eq bootpc
     30 deny ip 10.10.30.0 0.0.1.255 10.10.10.0 0.0.0.255 (10 matches)
     40 deny ip 10.10.30.0 0.0.1.255 10.10.99.0 0.0.0.255 (5 matches)
-    50 permit ip 10.10.30.0 0.0.1.255 10.10.40.0 0.0.0.255
-    60 permit ip 10.10.30.0 0.0.1.255 any (429 matches)
+    50 permit ip 10.10.30.0 0.0.1.255 10.10.40.0 0.0.0.255 (5 matches)
+    60 permit ip 10.10.30.0 0.0.1.255 10.10.20.0 0.0.0.255 (5 matches)
+    70 permit ip 10.10.30.0 0.0.1.255 any
 Extended IP access list sl_def_acl
     10 deny tcp any any eq telnet log
     20 deny tcp any any eq www log
@@ -31,7 +32,7 @@ Student-A> ping 10.10.10.50
 Student-A>
 
 
-Accès autorisé :
+Accès autorisé : VLAN 20, 40 et Internet
 
 Student-A> ping 10.10.40.10
 
@@ -40,5 +41,23 @@ Student-A> ping 10.10.40.10
 84 bytes from 10.10.40.10 icmp_seq=3 ttl=63 time=3.249 ms
 84 bytes from 10.10.40.10 icmp_seq=4 ttl=63 time=4.643 ms
 84 bytes from 10.10.40.10 icmp_seq=5 ttl=63 time=2.781 ms
+
+Student-A>
+Student-A> ping 10.10.20.51
+
+84 bytes from 10.10.20.51 icmp_seq=1 ttl=63 time=5.335 ms
+84 bytes from 10.10.20.51 icmp_seq=2 ttl=63 time=3.412 ms
+84 bytes from 10.10.20.51 icmp_seq=3 ttl=63 time=3.141 ms
+84 bytes from 10.10.20.51 icmp_seq=4 ttl=63 time=3.313 ms
+84 bytes from 10.10.20.51 icmp_seq=5 ttl=63 time=3.846 ms
+
+Student-A>
+Student-A> ping 203.0.113.100
+
+84 bytes from 203.0.113.100 icmp_seq=1 ttl=62 time=4.429 ms
+84 bytes from 203.0.113.100 icmp_seq=2 ttl=62 time=2.596 ms
+84 bytes from 203.0.113.100 icmp_seq=3 ttl=62 time=3.082 ms
+84 bytes from 203.0.113.100 icmp_seq=4 ttl=62 time=4.336 ms
+84 bytes from 203.0.113.100 icmp_seq=5 ttl=62 time=4.844 ms
 
 Student-A>

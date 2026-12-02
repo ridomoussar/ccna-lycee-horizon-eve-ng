@@ -1,75 +1,63 @@
-! Extrait nettoyé de la sortie fournie : R-LYCEE# show running-config
-! Ce document est une running-config, pas une startup-config : il ne prouve pas la sauvegarde persistante (T15).
-! Les commandes d’authentification et secrets, noms de compte, empreintes/hash, domaine et lignes sans rapport ont été omis.
-
+! Extrait expurgé d’une sortie de show startup-config fournie par l’auteur.
+! Comptes, mots de passe, secrets/hash, domaine, clés et commandes d’authentification omis.
 hostname R-LYCEE
-!
 ip dhcp excluded-address 10.10.10.1 10.10.10.49
 ip dhcp excluded-address 10.10.20.1 10.10.20.49
 ip dhcp excluded-address 10.10.30.1 10.10.30.49
-!
 ip dhcp pool POOL-STAFF
  network 10.10.20.0 255.255.255.0
  default-router 10.10.20.1
  dns-server 10.10.40.10
-!
 ip dhcp pool POOL-ADMIN
  network 10.10.10.0 255.255.255.0
  default-router 10.10.10.1
  dns-server 10.10.40.10
-!
 ip dhcp pool POOL-STUDENTS
  network 10.10.30.0 255.255.254.0
  default-router 10.10.30.1
  dns-server 10.10.40.10
-!
 interface Ethernet0/0
- description LAN
  no ip address
-!
 interface Ethernet0/0.10
  encapsulation dot1Q 10
  ip address 10.10.10.1 255.255.255.0
  ip nat inside
-!
 interface Ethernet0/0.20
  encapsulation dot1Q 20
  ip address 10.10.20.1 255.255.255.0
  ip nat inside
-!
 interface Ethernet0/0.30
  encapsulation dot1Q 30
  ip address 10.10.30.1 255.255.254.0
  ip access-group STUDENTS-IN in
  ip nat inside
-!
 interface Ethernet0/0.40
  encapsulation dot1Q 40
  ip address 10.10.40.1 255.255.255.0
-!
 interface Ethernet0/0.99
  encapsulation dot1Q 99
  ip address 10.10.99.1 255.255.255.0
-!
 interface Ethernet0/1
- description WAN ISP
  ip address dhcp
  ip nat outside
-!
+interface Ethernet0/2
+ no ip address
+ shutdown
+interface Ethernet0/3
+ no ip address
+ shutdown
 ip nat inside source list NAT-LAN interface Ethernet0/1 overload
 ip route 0.0.0.0 0.0.0.0 Ethernet0/1 dhcp
-!
 ip access-list standard NAT-LAN
  permit 10.10.10.0 0.0.0.255
  permit 10.10.20.0 0.0.0.255
  permit 10.10.30.0 0.0.1.255
-!
 ip access-list extended STUDENTS-IN
  permit udp any eq bootpc any eq bootps
  permit udp any eq bootps any eq bootpc
- deny ip 10.10.30.0 0.0.1.255 10.10.10.0 0.0.0.255
- deny ip 10.10.30.0 0.0.1.255 10.10.99.0 0.0.0.255
+ deny   ip 10.10.30.0 0.0.1.255 10.10.10.0 0.0.0.255
+ deny   ip 10.10.30.0 0.0.1.255 10.10.99.0 0.0.0.255
  permit ip 10.10.30.0 0.0.1.255 10.10.40.0 0.0.0.255
+ permit ip 10.10.30.0 0.0.1.255 10.10.20.0 0.0.0.255
  permit ip 10.10.30.0 0.0.1.255 any
-!
-! Extrait public limité aux éléments utiles du lab ; ne pas utiliser comme configuration de production.
+end

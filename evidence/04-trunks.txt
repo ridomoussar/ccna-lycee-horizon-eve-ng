@@ -1,8 +1,3 @@
-# NOTE : sortie trunk issue du relevé antérieur, conservée sans altérer les commandes.
-# Sa liste « allowed and active » sur SW-EDU ne montre que VLAN 20/30 et ne concorde
-# pas avec le relevé VLAN corrigé (03), qui liste les VLAN 10/20/30/40/99/999, ni avec
-# les instances STP Altn/BLK observées sur Et0/3 pour ces six VLAN. Refaire show interfaces trunk.
-
 SW-CORE#sh interfaces trunk
 
 Port        Mode             Encapsulation  Status        Native vlan
@@ -56,10 +51,10 @@ Et0/0       10,20,30,40,99,999
 Et0/3       10,20,30,40,99,999
 
 Port        Vlans allowed and active in management domain
-Et0/0       20,30
-Et0/3       20,30
+Et0/0       10,20,30,40,99,999
+Et0/3       10,20,30,40,99,999
 
 Port        Vlans in spanning tree forwarding state and not pruned
-Et0/0       20,30
+Et0/0       10,20,30,40,99,999
 Et0/3       none
 SW-EDU#

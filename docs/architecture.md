@@ -37,24 +37,26 @@ Les plages `198.51.100.0/24` et `203.0.113.0/24` sont réservées à la document
 
 ## Commutation, trunks et STP
 
-La sortie corrigée de `show vlan brief` confirme VLAN 10/20/30/40/99/999 sur les trois commutateurs. Sur `SW-EDU`, `Et0/1` est associé au VLAN 20 et `Et0/2` ainsi que `Et1/0` au VLAN 30.
+La sortie corrigée de `show vlan brief` confirme VLAN 10/20/30/40/99/999 sur les trois commutateurs. Sur `SW-EDU`, `Et0/1` est associé au VLAN 20 et `Et0/2` ainsi que `Et1/0` au VLAN 30. Le relevé actualisé `show interfaces trunk` confirme que les six VLAN sont autorisés et actifs sur les trunks relevés, avec VLAN 999 natif.
 
-La topologie forme un triangle de commutation : `SW-CORE` est relié à `SW-ADM` et `SW-EDU`, et un lien relie aussi `SW-ADM` à `SW-EDU`. Sur ce dernier, `show spanning-tree int e0/3` affiche le rôle `Altn` et l’état `BLK` pour VLAN 10/20/30/40/99/999. Ce blocage du chemin alternatif est cohérent avec la prévention des boucles STP et ne doit pas être présenté comme une panne. La preuve `04-trunks.txt` provient d’un état où seuls 20/30 étaient listés actifs sur `SW-EDU`; un nouveau `show interfaces trunk` reste à recueillir pour confirmer l’état opérationnel après la correction VLAN.
+La topologie forme un triangle de commutation : `SW-CORE` est relié à `SW-ADM` et `SW-EDU`, et un lien relie aussi `SW-ADM` à `SW-EDU`. Sur ce dernier, `show spanning-tree int e0/3` affiche le rôle `Altn` et l’état `BLK` pour VLAN 10/20/30/40/99/999. Ce blocage du chemin alternatif est cohérent avec la prévention des boucles STP et ne doit pas être présenté comme une panne. Le trunk `SW-EDU Et0/3` transporte les VLAN autorisés, mais aucun n’est en forwarding STP sur ce chemin alternatif.
 
 ## Chemins de trafic et validation
 
 1. Les clients observés des VLAN 10, 20 et 30 obtiennent des paramètres DHCP de `R-LYCEE` et utilisent leur passerelle.
-2. `R-LYCEE` assure le routage inter-VLAN. Le flux VLAN 10 → VLAN 20 (administration → enseignant) répond 5/5 ; VLAN 30 → VLAN 10 est refusé par l’ACL.
-3. Les élèves doivent aussi pouvoir joindre les enseignants du VLAN 20. La configuration avec `permit ... any` l’autorise théoriquement, mais un test direct VLAN 30 → VLAN 20 manque. Il faut conserver cet accès dans toute politique ACL.
-4. Vers la cible de lab `203.0.113.100`, cinq réponses ICMP et les traductions PAT vers `198.51.100.2` sont observées.
+2. `R-LYCEE` assure le routage inter-VLAN. Le flux VLAN 10 → VLAN 20 et le flux requis VLAN 30 → VLAN 20 répondent tous deux 5/5 ; VLAN 30 → VLAN 10 est refusé par l’ACL.
+3. Les élèves joignent également le serveur VLAN 40 et la cible externe simulée `203.0.113.100` (5/5 dans les essais fournis). Les règles ACL montrent l’autorisation explicite de VLAN 20 et VLAN 40, puis une règle générale `permit ... any`.
+4. Vers la cible de lab `203.0.113.100`, cinq réponses ICMP sont visibles et la table NAT/PAT montre des traductions vers `198.51.100.2`. La table NAT n’a pas été capturée immédiatement après le nouveau ping de la preuve ACL.
 
 ## Services et sécurité
+
+Les services HTTP et DNS ne sont pas des objectifs de ce projet ; aucune validation de ces services n’est attendue.
 
 - **DHCP LAN :** baux et paramètres clients sont observés dans les VLAN 10/20/30 ; les VLAN 40/99 ne sont pas couverts par ces preuves.
 - **DHCP WAN :** `R-LYCEE Ethernet0/1` obtient `198.51.100.2/24` de `R-ISP` (`198.51.100.1`), bail 86400 s.
 - **Route par défaut :** `S*` via `198.51.100.1` ; la route est statique, pas une route apprise dynamiquement.
 - **NAT/PAT :** cinq traductions ICMP sont visibles pour `10.10.30.51` vers `203.0.113.100` ; statistiques post-trafic : 20 hits, 0 miss, pic de cinq traductions.
-- **ACL étudiants :** VLAN 30 → VLAN 10 est refusé et VLAN 30 → serveur VLAN 40 est autorisé dans les essais. VLAN 30 → enseignants VLAN 20 doit rester permis et être testé directement. La règle finale `permit ... any` va au-delà de ce besoin ; toute restriction doit expliciter les destinations nécessaires sans couper l’accès enseignants.
-- **Sauvegarde :** seule une running-config nettoyée partielle est publiée ; la sauvegarde persistante n’est pas prouvée.
+- **ACL étudiants :** VLAN 30 → VLAN 10 est refusé ; VLAN 30 → VLAN 20, VLAN 40 et la cible externe simulée réussissent dans les essais. La règle finale `permit ... any` autorise aussi toute autre destination non explicitement refusée ; pour une politique plus stricte, prévoir les refus des autres réseaux internes avant cette règle.
+- **Sauvegarde :** une sortie `show startup-config` a été fournie et un extrait réseau nettoyé est publié. Cela atteste de la configuration enregistrée du routeur, mais pas de la sauvegarde du fichier de projet EVE-NG lui-même.
 
 Voir la [matrice de validation](../tests/validation.md) et la [synthèse des résultats](../tests/results-eve-ng.md).
